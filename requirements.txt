@@ -1,0 +1,11 @@
+# ============================================================
+# requirements.txt
+# These are the Python packages your project needs to run.
+# Install them all at once with:  pip install -r requirements.txt
+# ============================================================
+
+playwright==1.49.0          # The browser automation engine
+pytest==8.3.4               # The test runner framework
+pytest-bdd==7.3.0           # Cucumber / Gherkin BDD framework
+pytest-html==4.1.1          # Generates a nice HTML test report
+mcp==1.6.0                  # Model Context Protocol — lets Claude talk to your tests

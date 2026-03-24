@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Playwright – Project Flowchart</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 32px 24px 64px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+    header p {
+      margin-top: 8px;
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+
+    /* ── Section wrappers ── */
+    .section {
+      max-width: 1100px;
+      margin: 0 auto 56px;
+    }
+    .section h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #7dd3fc;
+      border-left: 4px solid #7dd3fc;
+      padding-left: 12px;
+      margin-bottom: 20px;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── Mermaid diagram card ── */
+    .diagram-card {
+      background: #1e2330;
+      border: 1px solid #2d3748;
+      border-radius: 12px;
+      padding: 32px 24px;
+      overflow-x: auto;
+    }
+    .diagram-card .mermaid {
+      display: flex;
+      justify-content: center;
+    }
+
+    /* ── File reference grid ── */
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .file-card {
+      background: #1e2330;
+      border: 1px solid #2d3748;
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .file-card .path {
+      font-family: 'Cascadia Code', 'Consolas', monospace;
+      font-size: 0.78rem;
+      color: #fbbf24;
+      margin-bottom: 6px;
+      word-break: break-all;
+    }
+    .file-card .label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #a5f3fc;
+      margin-bottom: 6px;
+    }
+    .file-card .desc {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      line-height: 1.55;
+    }
+
+    /* ── Legend ── */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+    .legend-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    footer {
+      text-align: center;
+      color: #475569;
+      font-size: 0.78rem;
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Google Playwright — Project Flowchart</h1>
+  <p>Structure · Execution Flow · File Purposes</p>
+</header>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION 1 — Execution Flow
+════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2>1 — Execution Flow (what happens when you run <code>pytest</code>)</h2>
+  <div class="diagram-card">
+    <div class="mermaid">
+flowchart TD
+    A(["👤 Developer\nruns: pytest"]):::user
+
+    subgraph CONFIG["⚙️  Configuration Layer"]
+        B["pytest.ini\n─────────────\n• testpaths = tests\n• addopts (-v, --html)\n• bdd_features_base_dir"]
+        C["config/settings.py\n─────────────\n• BASE_URL\n• BROWSER / HEADLESS\n• SLOW_MO / TIMEOUT\n• VIEWPORT / PATHS"]
+    end
+
+    subgraph FIXTURES["🔧  Fixture Layer  (tests/conftest.py)"]
+        D["playwright_instance\nscope: session\n─────────────\nStarts Playwright once\nfor the whole test run"]
+        E["browser_instance\nscope: session\n─────────────\nLaunches Chrome / Firefox\n/ WebKit browser process"]
+        F["browser_context\nscope: function\n─────────────\nFresh incognito window\nper test — isolates cookies"]
+        G["browser_page\nscope: function\n─────────────\nOpens new tab &\nnavigates to BASE_URL"]
+    end
+
+    subgraph BDD["🥒  Cucumber / BDD Layer"]
+        H["tests/features/search.feature\n─────────────\nGherkin scenarios:\nGiven / When / Then\n(plain English)"]
+        I["tests/features/click.feature\n─────────────\nGherkin scenarios:\nGiven / When / Then\n(plain English)"]
+        J["tests/step_defs/test_search_bdd.py\n─────────────\nPython step definitions\nthat match search.feature lines"]
+        K["tests/step_defs/test_click_bdd.py\n─────────────\nPython step definitions\nthat match click.feature lines"]
+    end
+
+    subgraph UTILS["🛠️  Utility Layer"]
+        L["utils/browser_helper.py\n─────────────\ntake_screenshot()\nis_element_visible()"]
+        M["utils/visual_helper.py\n─────────────\nTestOverlay popup\nhighlight_element()"]
+    end
+
+    subgraph PLAYWRIGHT["🎭  Playwright (Browser Engine)"]
+        N["Chromium / Firefox / WebKit\n─────────────\nActual browser window\nthat runs the test actions"]
+    end
+
+    subgraph REPORTS["📊  Output Layer"]
+        O["reports/report.html\n─────────────\nFull HTML test report\nwith pass / fail status"]
+        P["reports/screenshots/\n─────────────\nPNG snapshots captured\nat key test steps"]
+        Q["reports/videos/\n─────────────\nMP4 screen recordings\nof every test run"]
+    end
+
+    A -->|"reads"| B
+    B -->|"loads"| C
+    B -->|"discovers step_defs/"| J
+    B -->|"discovers step_defs/"| K
+    C -->|"BASE_URL, browser settings"| D
+    D --> E --> F --> G
+
+    H -->|"scenarios() links"| J
+    I -->|"scenarios() links"| K
+
+    J -->|"requests browser_page fixture"| G
+    K -->|"requests browser_page fixture"| G
+
+    J --> L
+    J --> M
+    K --> L
+    K --> M
+
+    G -->|"page object"| N
+    L --> N
+    M --> N
+
+    N -->|"test results"| O
+    L -->|"screenshots"| P
+    F -->|"video recording"| Q
+
+    classDef user fill:#7c3aed,stroke:#a78bfa,color:#fff,rx:8
+    classDef config fill:#1e3a5f,stroke:#3b82f6,color:#e2e8f0
+    classDef fixture fill:#14532d,stroke:#22c55e,color:#e2e8f0
+    classDef bdd fill:#78350f,stroke:#f59e0b,color:#e2e8f0
+    classDef util fill:#4a044e,stroke:#d946ef,color:#e2e8f0
+    classDef pw fill:#0f172a,stroke:#94a3b8,color:#e2e8f0
+    classDef report fill:#1c1917,stroke:#78716c,color:#e2e8f0
+
+    class A user
+    class B,C config
+    class D,E,F,G fixture
+    class H,I,J,K bdd
+    class L,M util
+    class N pw
+    class O,P,Q report
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#7c3aed"></div> Entry point</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#1e3a5f;border:1px solid #3b82f6"></div> Configuration</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#14532d;border:1px solid #22c55e"></div> Fixtures (setup/teardown)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#78350f;border:1px solid #f59e0b"></div> Cucumber / BDD</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#4a044e;border:1px solid #d946ef"></div> Utilities</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#0f172a;border:1px solid #94a3b8"></div> Playwright engine</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#1c1917;border:1px solid #78716c"></div> Reports / Output</div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION 2 — Project Folder Structure
+════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2>2 — Project Folder Structure</h2>
+  <div class="diagram-card">
+    <div class="mermaid">
+flowchart LR
+    ROOT["📁 googlePlaywright/\n(project root)"]
+
+    ROOT --> CFG["📁 config/"]
+    ROOT --> TST["📁 tests/"]
+    ROOT --> UTL["📁 utils/"]
+    ROOT --> RPT["📁 reports/"]
+    ROOT --> MCP["📁 mcp_server/"]
+    ROOT --> PI["📄 pytest.ini"]
+    ROOT --> RQ["📄 requirements.txt"]
+    ROOT --> RD["📄 README.md"]
+
+    CFG --> S["settings.py"]
+
+    TST --> CF["conftest.py"]
+    TST --> FT["📁 features/"]
+    TST --> SD["📁 step_defs/"]
+
+    FT --> SF["search.feature"]
+    FT --> CF2["click.feature"]
+
+    SD --> SS["test_search_bdd.py"]
+    SD --> SC["test_click_bdd.py"]
+
+    UTL --> BH["browser_helper.py"]
+    UTL --> VH["visual_helper.py"]
+
+    RPT --> RH["report.html"]
+    RPT --> SC2["📁 screenshots/"]
+    RPT --> VD["📁 videos/"]
+
+    MCP --> SV["server.py"]
+
+    style ROOT fill:#1e2330,stroke:#7dd3fc,color:#e2e8f0
+    style CFG fill:#1e3a5f,stroke:#3b82f6,color:#e2e8f0
+    style TST fill:#78350f,stroke:#f59e0b,color:#e2e8f0
+    style UTL fill:#4a044e,stroke:#d946ef,color:#e2e8f0
+    style RPT fill:#1c1917,stroke:#78716c,color:#e2e8f0
+    style MCP fill:#14532d,stroke:#22c55e,color:#e2e8f0
+    style FT fill:#92400e,stroke:#f59e0b,color:#e2e8f0
+    style SD fill:#92400e,stroke:#f59e0b,color:#e2e8f0
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION 3 — How a Single Scenario Executes
+════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2>3 — How a Single Cucumber Scenario Executes (step by step)</h2>
+  <div class="diagram-card">
+    <div class="mermaid">
+sequenceDiagram
+    actor Dev as Developer
+    participant pytest
+    participant pbdd as pytest-bdd
+    participant feat as search.feature
+    participant step as test_search_bdd.py
+    participant conf as conftest.py
+    participant pw as Playwright
+    participant rpt as reports/
+
+    Dev->>pytest: pytest tests/step_defs/
+    pytest->>conf: load fixtures
+    conf->>pw: sync_playwright().start()
+    pw-->>conf: playwright instance
+    conf->>pw: chromium.launch(headless=False)
+    pw-->>conf: browser instance
+
+    pytest->>pbdd: collect scenarios
+    pbdd->>feat: parse Gherkin file
+    feat-->>pbdd: 4 scenarios × steps
+
+    loop For each Scenario
+        conf->>pw: browser.new_context()
+        pw-->>conf: fresh context (incognito)
+        conf->>pw: context.new_page()
+        pw-->>conf: page
+        conf->>pw: page.goto(BASE_URL)
+        pw-->>conf: Google homepage loaded
+
+        pbdd->>step: match "Given I am on the Google homepage"
+        step->>pw: assert page.url starts with google.com
+
+        pbdd->>step: match "When I type ... into the search box"
+        step->>pw: locator(SEARCH_BOX).click()
+        step->>pw: locator(SEARCH_BOX).type(query)
+
+        pbdd->>step: match "Then I should see search results"
+        step->>pw: locator('h3').count() > 0
+        step->>rpt: take_screenshot()
+
+        pw-->>step: assertions pass ✅
+        conf->>rpt: save video recording
+        conf->>pw: context.close()
+    end
+
+    pw->>pw: browser.close()
+    pytest->>rpt: write report.html
+    rpt-->>Dev: open reports/report.html
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     SECTION 4 — File Reference Cards
+════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <h2>4 — Every File Explained</h2>
+  <div class="file-grid">
+
+    <div class="file-card">
+      <div class="path">pytest.ini</div>
+      <div class="label">Test Runner Configuration</div>
+      <div class="desc">Tells pytest where to find tests, what file pattern to look for, and which CLI flags to apply on every run (verbose output, HTML report). Also sets the base directory for <code>.feature</code> files.</div>
+    </div>
+
+    <div class="file-card">
+      <div class="path">requirements.txt</div>
+      <div class="label">Python Dependencies</div>
+      <div class="desc">Lists every package the project needs. Install all at once with <code>pip install -r requirements.txt</code>. Includes: playwright, pytest, pytest-bdd, pytest-html, and mcp.</div>
+    </div>
+
+    <div class="file-card">
+      <div class="path">config/settings.py</div>
+      <div class="label">Project Control Panel</div>
+      <div class="desc">Single source of truth for all settings: target URL, browser engine, headless mode, typing speed (SLOW_MO), timeouts, viewport size, and file paths for reports and screenshots.</div>
+    </div>
+
+    <div class="file-card">
+      <div class="path">tests/conftest.py</div>
+      <div class="label">Shared Fixtures (Setup &amp; Teardown)</div>
+      <div class="desc">Defines 4 reusable pytest fixtures: <strong>playwright_instance</strong> (session), <strong>browser_instance</strong> (session), <strong>browser_context</strong> (per-test incognito window), and <strong>browser_page</strong> (per-test tab pre-loaded on Google). Every step definition file gets these for free.</div>
+    </div>
+
+    <div class="file-card">
+      <div class="path">tests/features/search.feature</div>
+      <div class="label">Cucumber Feature File — Search</div>
+      <div class="desc">Plain-English Gherkin file describing 4 search scenarios: search box visibility, Enter key search, button click search, and autocomplete suggestions. Written so non-developers can read and verify the test intent.</div>
+    </div>
+
+    <div class="file-card">
+      <div class="path">tests/features/click.feature</div>
+      <div class="label">Cucumber Feature File — Click</div>
+      <div class="desc">Plain-English Gherkin file describing 4 click scenarios: logo click → homepage, Images link, first search result, and I'm Feeling Lucky button. Each scenario maps to a real user journey on Google.</div>
+    </div>
+
+    <div class="file-card">
+      <div class="path">tests/step_defs/test_search_bdd.py</div>
+      <div class="label">Step Definitions — Search</div>
+      <div class="desc">Python functions decorated with <code>@given</code>, <code>@when</code>, <code>@then</code> that implement every Gherkin step in <code>search.feature</code>. Uses the <code>browser_page</code> fixture from conftest to drive Playwright.</div>
+    </div>
+
+    <div class="file-card">
+      <div class="path">tests/step_defs/test_click_bdd.py</div>
+      <div class="label">Step Definitions — Click</div>
+      <div class="desc">Python functions that implement every Gherkin step in <code>click.feature</code>. Handles logo clicks, navigation links, result clicks, and the Feeling Lucky button — each verified with assertions.</div>
+    </div>
+
+    <div class="file-card">
+      <div class="path">utils/browser_helper.py</div>
+      <div class="label">Browser Utility Functions</div>
+      <div class="desc">Provides <code>take_screenshot(page, name)</code> — saves a PNG to reports/screenshots — and <code>is_element_visible(page, selector)</code> — a safe boolean check for element visibility used across step definitions.</div>
+    </div>
+
+    <div class="file-card">
+      <div class="path">utils/visual_helper.py</div>
+      <div class="label">Visual Feedback Utilities</div>
+      <div class="desc">Provides <code>TestOverlay</code> — a popup that appears in the browser window showing the current test name and step — and <code>highlight_element()</code> — draws a coloured border around an element so watchers can follow along.</div>
+    </div>
+
+    <div class="file-card">
+      <div class="path">mcp_server/server.py</div>
+      <div class="label">MCP Server</div>
+      <div class="desc">A Model Context Protocol server that lets Claude (AI) communicate with the test suite. Enables Claude to trigger test runs, read results, and interact with the project programmatically over a local WebSocket.</div>
+    </div>
+
+    <div class="file-card">
+      <div class="path">reports/report.html</div>
+      <div class="label">Generated Test Report</div>
+      <div class="desc">Auto-generated after every <code>pytest</code> run by pytest-html. Shows pass/fail status for every scenario, duration, error messages, and links to screenshots. Self-contained — works offline.</div>
+    </div>
+
+    <div class="file-card">
+      <div class="path">reports/screenshots/</div>
+      <div class="label">Screenshot Evidence</div>
+      <div class="desc">PNG images captured by step definitions at key moments (e.g. after typing a query, after results load). Named by test step so they are easy to match back to a specific scenario.</div>
+    </div>
+
+    <div class="file-card">
+      <div class="path">reports/videos/</div>
+      <div class="label">Video Recordings</div>
+      <div class="desc">Playwright automatically records a video of every test context. Stored here as MP4 files. Invaluable for debugging failures — you can watch exactly what the browser did.</div>
+    </div>
+
+  </div>
+</div>
+
+<footer>Generated for C:\ASDE\googlePlaywright — 2026-03-19</footer>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: 'dark',
+    themeVariables: {
+      primaryColor: '#1e2330',
+      primaryTextColor: '#e2e8f0',
+      primaryBorderColor: '#4a5568',
+      lineColor: '#94a3b8',
+      secondaryColor: '#2d3748',
+      tertiaryColor: '#1a202c',
+      edgeLabelBackground: '#1e2330',
+      fontSize: '14px'
+    },
+    flowchart: { curve: 'basis', padding: 20 },
+    sequence: { actorMargin: 60, messageMargin: 40 }
+  });
+</script>
+</body>
+</html>

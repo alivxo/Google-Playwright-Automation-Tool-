@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \":*)",
+      "Bash(python3 -c \":*)",
+      "Read(//c/Users/avsal/AppData/Local/Programs/**)",
+      "Bash(ls /c/Python3*/python.exe)",
+      "Read(//c/Users/avsal/AppData/Local/Microsoft/WindowsApps/**)",
+      "Bash(/c/Users/avsal/AppData/Local/Microsoft/WindowsApps/py -c \":*)",
+      "Bash(cp -r /c/Users/avsal/OneDrive/Documents/workspace/googleplaywright/. /c/ASDE/)",
+      "Bash(mkdir -p /c/ASDE)",
+      "Bash(pip install:*)",
+      "Bash(python -m pip install pytest-bdd==7.3.0)",
+      "Bash(where python3:*)",
+      "Bash(where py:*)",
+      "Read(//usr/**)",
+      "Read(//usr/local/**)",
+      "Bash(python3 -m pip install pytest-bdd==7.3.0)",
+      "Bash(/c/Users/avsal/AppData/Local/Python/bin/python3 -m pip install pytest-bdd==7.3.0)",
+      "Bash(/c/Users/avsal/AppData/Local/Python/bin/python3 -m pytest tests/step_defs/ --collect-only)",
+      "Bash(/c/Users/avsal/AppData/Local/Python/bin/python3 -m pip install playwright pytest pytest-playwright pytest-html)",
+      "Bash(xargs cat:*)",
+      "Bash(py -c \":*)",
+      "Bash(py --version)",
+      "Bash(where python:*)",
+      "Bash(powershell -Command \"[System.Environment]::GetEnvironmentVariable\\(''PATH'', ''Machine''\\)\")",
+      "Bash(powershell -Command \"[System.Environment]::GetEnvironmentVariable\\(''PATH'', ''User''\\)\")",
+      "Bash(py -c \"import sys; print\\(sys.executable\\)\")",
+      "Bash(py -c \"import sys; print\\(sys.prefix\\)\")"
+    ]
+  }
+}
